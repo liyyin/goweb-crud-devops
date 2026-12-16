@@ -1,3 +1,4 @@
+
 FROM golang:1.19-alpine3.17 AS builder
 
 RUN apk add --no-cache git gcc musl-dev make
@@ -8,19 +9,24 @@ ENV GO111MODULE=on \
     CGO_ENABLED=0
 
 WORKDIR /build
-COPY  . /build
+COPY . /build
 
 RUN make vendor
-
 RUN make build
 
 FROM alpine:3.17
 
 RUN apk add --no-cache ca-certificates
 
-WORKDIR /root/
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+WORKDIR /app
+
 COPY --from=builder /build/out/bin/gowt .
 COPY --from=builder /build/templates ./templates
 
+RUN chown -R appuser:appgroup /app
+
+USER appuser
 
 ENTRYPOINT ["./gowt"]
