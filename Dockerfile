@@ -1,5 +1,5 @@
 
-FROM golang:1.19-alpine3.17 AS builder
+FROM golang:1.27-alpine3.25 AS builder
 
 RUN apk add --no-cache git gcc musl-dev make
 
@@ -9,12 +9,13 @@ ENV GO111MODULE=on \
     CGO_ENABLED=0
 
 WORKDIR /build
+
 COPY . /build
 
 RUN make vendor
 RUN make build
 
-FROM alpine:3.17
+FROM alpine:3.25
 
 RUN apk add --no-cache ca-certificates
 
