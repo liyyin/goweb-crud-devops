@@ -21,6 +21,6 @@ RUN apk add --no-cache ca-certificates
 WORKDIR /root/
 COPY --from=builder /build/out/bin/gowt .
 COPY --from=builder /build/templates ./templates
-COPY --from=builder /build/.env .
+
 
 ENTRYPOINT ["./gowt"]

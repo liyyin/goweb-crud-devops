@@ -1,0 +1,36 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: goweb-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: RootPass123!
+      MYSQL_DATABASE: goweb
+      MYSQL_USER: gowebuser
+      MYSQL_PASSWORD: GowebPass123!
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","localhost","-uroot","-pRootPass123!"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: goweb-app
+    restart: unless-stopped
+    ports:
+      -  "8080:8080"
+    environment:
+      DATABASE_NAME: goweb
+      DATABASE_USERNAME: gowebuser
+      DATABASE_PASSWORD: GowebPass123!
+      DATABASE_SERVER: mysql
+      DATABASE_PORT: "3306"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
