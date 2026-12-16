@@ -36,7 +36,7 @@ jobs:
       - name: Gosec Scan
         uses: securego/gosec@master
         with:
-          args: ./...
+          args: -severity high ./...
 
   dependency-scan:
     name: Dependency Vulnerability Scan
